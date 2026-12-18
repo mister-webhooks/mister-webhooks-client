@@ -90,7 +90,11 @@ func ReadConnectionProfile(reader io.Reader) (*ConnectionProfile, error) {
 		return nil, fmt.Errorf("'%s' is not a supported auth mechanism", p.Auth.Mechanism)
 	}
 
-	rootCAs := x509.NewCertPool()
+	rootCAs, err := x509.SystemCertPool()
+
+	if err != nil {
+		return nil, fmt.Errorf("error reading system certs: %w", err)
+	}
 
 	ok := rootCAs.AppendCertsFromPEM(
 		[]byte(RootCACert),

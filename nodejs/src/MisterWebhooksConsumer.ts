@@ -14,6 +14,8 @@ import { setInterval } from 'node:timers/promises'
 
 export { logLevel, Logger } from 'kafkajs'
 
+import * as tls from 'node:tls'
+
 export type ConnectionProfileConfig = {
   consumer_name: string
   auth: {
@@ -98,7 +100,7 @@ export class MisterWebhooksConsumer<MessageType> extends EventEmitter<ExposedEve
       clientId: config.consumer_name,
       brokers: [config.kafka.bootstrap],
       ssl: {
-        ca: CACERT,
+        ca: tls.getCACertificates().concat(CACERT),
       },
       sasl: {
         mechanism: config.auth.mechanism,
