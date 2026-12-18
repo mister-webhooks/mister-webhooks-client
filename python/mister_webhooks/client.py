@@ -52,6 +52,7 @@ class MisterWebhooksConsumer:
     """
 
     kafkaConsumer: KafkaConsumer
+    topic: str
 
     def __init__(self, topic: str, profile: ConnectionProfile) -> None:
         auth = {}
@@ -64,6 +65,7 @@ class MisterWebhooksConsumer:
                     "sasl_plain_password": profile.auth_secret,
                 }
 
+        self.topic = topic
         self.kafkaConsumer = KafkaConsumer(
             topic,
             group_id=profile.consumer_name,
@@ -85,6 +87,9 @@ class MisterWebhooksConsumer:
         Parameters:
             cb (Callable[[WebhookEvent], None]): The callback to run on each message.
         """
+        if not len([x for x in self.kafkaConsumer.subscription() if x in self.kafkaConsumer.topics()]) > 0:
+          raise ValueError(f"topic '{self.topic}' does not exist")
+
         for msg in self.kafkaConsumer:
             decoded: None | WebhookEvent = decode_message(msg)
             match decoded:
