@@ -25,14 +25,7 @@ AQYwBQYDK2VwA0EAZlSOhxGZrIK/gUwB6tOKK3S0gvD7a+SoEEkAYVF44AnwvMe0
 
 
 def new_ssl_client_context() -> ssl.SSLContext:
-    cert_file = tempfile.NamedTemporaryFile()
-    cert_file.write(
-        bytes(__CERT_DATA, encoding="ascii"),
-    )
-    cert_file.flush()
-
     ctx: ssl.SSLContext = ssl.create_default_context()
-    ctx.load_verify_locations(cafile=cert_file.name)
-    cert_file.close()
+    ctx.load_verify_locations(cadata=__CERT_DATA)
 
     return ctx
